@@ -7,3 +7,4 @@ export * from "./services/llm";
 export * from "./services/sourceCredibility";
 export * from "./services/verificationRunner";
 export * from "./services/verificationQueries";
+export * from "./services/assistant";
