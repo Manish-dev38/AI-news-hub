@@ -21,7 +21,7 @@ const URL_PATTERN = /https?:\/\/[^\s)]+/gi;
 export async function chat(_messages: ChatMessage[], _userId: string, deps: ChatDeps): Promise<ChatResult> {
   const articles = await deps.listArticles();
   if (!articles.length) {
-    return { answer: "I don't have any news data to answer from yet.", citations: [] };
+    return { answer: "No news data is available to answer from yet.", citations: [] };
   }
 
   const citations = articles.map((article) => ({ articleId: article.id, url: article.originalUrl }));
