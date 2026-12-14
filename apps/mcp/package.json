@@ -1,0 +1,10 @@
+{
+  "name": "@ainewshub/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "start": "node src/index.js"
+  }
+}
