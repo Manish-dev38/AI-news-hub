@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>OpenAI News</title>
+    <link>https://openai.com</link>
+    <description>News from OpenAI</description>
+    <item>
+      <title>First post</title>
+      <link>https://openai.com/index/first/</link>
+      <pubDate>Mon, 14 Dec 2026 10:00:00 +0530</pubDate>
+      <description>Short excerpt one</description>
+      <guid isPermaLink="true">https://openai.com/index/first/</guid>
+    </item>
+    <item>
+      <title>Second post</title>
+      <link>https://openai.com/index/second/</link>
+      <pubDate>Sun, 13 Dec 2026 09:00:00 GMT</pubDate>
+      <description>Short excerpt two</description>
+      <guid isPermaLink="false">second-post-guid</guid>
+    </item>
+  </channel>
+</rss>
