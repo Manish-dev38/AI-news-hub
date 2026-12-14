@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { Article, Claim, LLMProvider } from "@ainewshub/core";
+import type { LLMProvider } from "@ainewshub/core";
+import type { Article, Claim } from "@ainewshub/shared";
 import { CLAIM_SYSTEM_PROMPT, claimPrompt } from "../prompts/claims";
 import { ClaimBatchSchema } from "../schemas/claim";
 

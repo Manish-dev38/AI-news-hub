@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import type { Article, LLMProvider } from "@ainewshub/core";
+import type { LLMProvider } from "@ainewshub/core";
 import { NullProvider } from "@ainewshub/core";
+import type { Article } from "@ainewshub/shared";
 import { extractClaims } from "./extractClaims";
 
 const article: Article = {

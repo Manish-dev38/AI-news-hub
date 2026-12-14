@@ -33,7 +33,7 @@ export async function discoverEvidence(
     unique.map(async ({ hit, provider }) => {
       const document = await provider.fetch(hit.url);
       if (!document) return null;
-      return { ...document, tier: hit.tier, publisher: document.publisher ?? hit.publisher };
+      return { ...document, tier: hit.tier, publisher: document.publisher ?? hit.publisher } as EvidenceDocument;
     }),
   );
   return documents.filter((doc): doc is EvidenceDocument => doc !== null);
