@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>cs.AI updates on arXiv.org</title>
+    <link>http://rss.arxiv.org/rss/cs.AI</link>
+    <description>cs.AI updates</description>
+    <item>
+      <title>A research paper</title>
+      <link>http://arxiv.org/abs/2612.12345</link>
+      <description>Abstract text</description>
+      <dc:date>2026-12-15T05:00:00Z</dc:date>
+    </item>
+  </channel>
+</rss>

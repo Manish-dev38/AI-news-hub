@@ -124,10 +124,15 @@ export async function verifySource(source: SeedSource, fetchFeed: FetchFeed): Pr
     if (!response.ok) return { status: "failed", reason: `HTTP ${response.status}` };
     const xml = await response.text();
     const feed = await parseFeed(xml);
-    if (!feed.items.length) return { status: "failed", reason: "No parseable entries" };
-    const expected = source.name.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!feed.items.length) {
+      return { status: "needs_review", reason: "Feed is valid but currently contains no entries" };
+    }
+    const expected = source.name
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .find((token) => token.length >= 3 && token !== "the");
     const actual = `${feed.title} ${feed.link}`.toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (!actual.includes(expected)) {
+    if (!expected || !actual.includes(expected)) {
       return { status: "needs_review", reason: "Feed identity does not match the intended publisher" };
     }
     return { status: "active", reason: "Feed reachable, valid XML, entries parsed, identity matches" };

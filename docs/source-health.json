@@ -1,0 +1,95 @@
+{
+  "checkedAt": "2026-12-15T05:47:49.959Z",
+  "results": [
+    {
+      "source": "OpenAI",
+      "url": "https://openai.com/news/rss.xml",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "Google DeepMind",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "Hugging Face",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/feed/",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "TechCrunch AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "The Verge AI",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "MarkTechPost",
+      "url": "https://www.marktechpost.com/feed/",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "NVIDIA",
+      "url": "https://blogs.nvidia.com/feed/",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "Mistral AI",
+      "url": "https://mistral.ai/news/rss",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "Ollama",
+      "url": "https://ollama.com/blog/rss.xml",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "arXiv CS.AI",
+      "url": "https://rss.arxiv.org/rss/cs.AI",
+      "status": "needs_review",
+      "reason": "Feed is valid but currently contains no entries"
+    },
+    {
+      "source": "arXiv CS.LG",
+      "url": "https://rss.arxiv.org/rss/cs.LG",
+      "status": "needs_review",
+      "reason": "Feed is valid but currently contains no entries"
+    },
+    {
+      "source": "Simon Willison",
+      "url": "https://simonwillison.net/atom/everything/",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    },
+    {
+      "source": "The Gradient",
+      "url": "https://thegradient.pub/rss/",
+      "status": "active",
+      "reason": "Feed reachable, valid XML, entries parsed, identity matches"
+    }
+  ]
+}

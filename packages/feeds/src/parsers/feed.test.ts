@@ -14,6 +14,12 @@ describe("feed parsing", () => {
     expect(feed.items[0].publishedAt.toISOString()).toBe("2026-12-14T04:30:00.000Z");
   });
 
+  it("parses arXiv entries that use dc:date instead of pubDate", async () => {
+    const feed = await parseFeed(fixture("arxiv.xml"));
+    expect(feed.items).toHaveLength(1);
+    expect(feed.items[0].publishedAt.toISOString()).toBe("2026-12-15T05:00:00.000Z");
+  });
+
   it("parses Atom entries", async () => {
     const feed = await parseFeed(fixture("atom.xml"));
     expect(feed.format).toBe("atom");

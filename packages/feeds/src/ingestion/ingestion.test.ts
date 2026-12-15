@@ -51,6 +51,12 @@ describe("ingestion", () => {
     expect(result.reason).toMatch(/identity/i);
   });
 
+  it("marks a valid feed with no entries as needs_review rather than failed", async () => {
+    const emptyFeed = `<?xml version="1.0"?><rss version="2.0"><channel><title>arXiv updates</title><link>https://rss.arxiv.org/rss/cs.AI</link><description>d</description></channel></rss>`;
+    const result = await verifySource(sources[0], async () => new Response(emptyFeed, { status: 200 }));
+    expect(result.status).toBe("needs_review");
+  });
+
   it("records an unreachable feed as failed and keeps it inactive", async () => {
     const result = await verifySource(sources[0], async () => {
       throw new Error("timeout");
