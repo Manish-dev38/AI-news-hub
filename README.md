@@ -186,6 +186,20 @@ npx eas-cli build --platform android --profile preview
 
 The Android package is `com.ainewshub.app`. Replace the placeholder `eas.projectId` in `app.json` with your Expo project ID before building.
 
+## Local configuration used for verification
+
+A working local `.env.local` (gitignored) can use the NaraRouter OpenAI-compatible gateway at `https://router.bynara.id/v1`. The configured model chain is `muse-ember-1.1-free` (primary), `mistral-medium-free` (fallback 1) and `lfm3-1.7b` (fallback 2); a failed primary request automatically retries the fallbacks. A dedicated Neon branch and `ai_news_hub` database are used for persistence — never the `production` branch.
+
+Useful local scripts (all read `.env.local`, none print secrets):
+
+```bash
+node --env-file=.env.local --import tsx scripts/verify-sources.ts   # live feed health
+node --env-file=.env.local scripts/apply-migration.mjs              # apply committed migration via HTTP
+node --env-file=.env.local --import tsx scripts/smoke.ts            # ingest live feeds into Neon
+node --env-file=.env.local --import tsx scripts/verify-smoke.ts     # verify one stored article
+node --env-file=.env.local --import tsx scripts/llm-smoke.ts        # test the model chain
+```
+
 ## Troubleshooting
 
 - **Article list empty** — ingestion is a background job; call `POST /api/cron/collect` with the cron secret, or wait for the scheduled run.

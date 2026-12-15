@@ -66,5 +66,8 @@ export function getLLMProvider(role: LlmRole): LLMProvider {
   const apiKey = process.env.LLM_API_KEY;
   if (!apiKey) return new NullProvider();
   const model = process.env[ROLE_ENV[role]] || process.env.LLM_MODEL || "gpt-4o-mini";
-  return new OpenAICompatibleProvider(apiKey, model, process.env.LLM_BASE_URL, role);
+  const fallbacks = [process.env.LLM_MODEL_FALLBACK_1, process.env.LLM_MODEL_FALLBACK_2].filter(
+    (value): value is string => Boolean(value),
+  );
+  return new OpenAICompatibleProvider(apiKey, model, process.env.LLM_BASE_URL, role, fallbacks);
 }

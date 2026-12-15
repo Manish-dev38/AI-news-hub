@@ -8,38 +8,49 @@ export class OpenAICompatibleProvider implements LLMProvider {
 
   constructor(
     private readonly apiKey: string,
-    readonly model: string,
+    public model: string,
     private readonly baseUrl: string | undefined,
     private readonly role: string,
+    public readonly fallbackModels: string[] = [],
   ) {}
 
   private async complete(messages: { role: string; content: string }[], json: boolean): Promise<string> {
     const endpoint = `${(this.baseUrl ?? "https://api.openai.com/v1").replace(/\/$/, "")}/chat/completions`;
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${this.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.model,
-        messages,
-        temperature: 0,
-        ...(json ? { response_format: { type: "json_object" } } : {}),
-      }),
-    });
-    if (!response.ok) throw new Error(`LLM request failed with HTTP ${response.status}`);
-    const payload = (await response.json()) as {
-      choices?: { message?: { content?: string } }[];
-      usage?: { prompt_tokens?: number; completion_tokens?: number };
-    };
-    logger.info("llm_call", {
-      role: this.role,
-      model: this.model,
-      inputTokens: payload.usage?.prompt_tokens ?? 0,
-      outputTokens: payload.usage?.completion_tokens ?? 0,
-    });
-    return payload.choices?.[0]?.message?.content ?? "";
+    let lastError: unknown;
+    for (const model of [this.model, ...this.fallbackModels]) {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${this.apiKey}`,
+          },
+          body: JSON.stringify({
+            model,
+            messages,
+            temperature: 0,
+            ...(json ? { response_format: { type: "json_object" } } : {}),
+          }),
+        });
+        if (!response.ok) throw new Error(`LLM request failed with HTTP ${response.status}`);
+        const payload = (await response.json()) as {
+          choices?: { message?: { content?: string } }[];
+          usage?: { prompt_tokens?: number; completion_tokens?: number };
+        };
+        this.model = model;
+        logger.info("llm_call", {
+          role: this.role,
+          model,
+          inputTokens: payload.usage?.prompt_tokens ?? 0,
+          outputTokens: payload.usage?.completion_tokens ?? 0,
+        });
+        return payload.choices?.[0]?.message?.content ?? "";
+      } catch (error) {
+        lastError = error;
+        logger.warn("llm_model_failed", { role: this.role, model, error: String(error) });
+      }
+    }
+    throw lastError;
   }
 
   async generateText(prompt: string, opts?: { system?: string }): Promise<TextResult> {

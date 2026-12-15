@@ -43,6 +43,16 @@ describe("claim extraction", () => {
     expect(await extractClaims(article, new NullProvider())).toEqual([]);
   });
 
+  it("accepts a real model response that omits metadata fields", async () => {
+    const llm = providerReturning([
+      { originalText: "Acme released a new model", type: "fact", classification: "fact" },
+    ]);
+    const claims = await extractClaims(article, llm);
+    expect(claims).toHaveLength(1);
+    expect(claims[0].normalized).toBe("Acme released a new model");
+    expect(claims[0].entities).toEqual([]);
+  });
+
   it("drops malformed structured output instead of trusting it", async () => {
     const llm = providerReturning([{ type: "definitely_true" }]);
     expect(await extractClaims(article, llm)).toEqual([]);
