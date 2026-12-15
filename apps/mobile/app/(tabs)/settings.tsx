@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
-import { Switch, Text, View, ScrollView } from "react-native";
+import { useState } from "react";
+import { Switch, Text, TextInput, View, ScrollView } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { theme, CATEGORY_LABELS } from "../../constants/theme";
 import { usePreferences } from "../../stores/preferences";
 import { apiGet } from "../../services/api";
+import { setToken } from "../../services/secureToken";
+import { Button } from "../../components/ui/Button";
 
 function Row({ label, value, children }: { label: string; value?: string; children?: ReactNode }) {
   return (
@@ -18,12 +21,27 @@ function Row({ label, value, children }: { label: string; value?: string; childr
 export default function SettingsScreen() {
   const sources = useQuery({ queryKey: ["sources"], queryFn: () => apiGet<{ name: string; status: string }[]>("/api/sources") });
   const preferences = usePreferences();
+  const [tokenInput, setTokenInput] = useState("");
 
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 48 }}>
       <Text style={{ color: theme.text, fontSize: 28, fontWeight: "800", marginBottom: 4 }}>Settings</Text>
       <Row label="News sources" value={`${(sources.data ?? []).filter((s) => s.status === "active").length} active of ${(sources.data ?? []).length}`} />
       <Row label="Daily briefing" value="08:00 Asia/Kolkata" />
+      <Row label="API access token" value="Stored in Expo SecureStore, never bundled in the app">
+        <TextInput
+          accessibilityLabel="API access token"
+          placeholder="Bearer token"
+          placeholderTextColor={theme.textSecondary}
+          secureTextEntry
+          value={tokenInput}
+          onChangeText={setTokenInput}
+          style={{ backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border, borderRadius: 8, color: theme.text, padding: 10, marginTop: 8 }}
+        />
+        <View style={{ marginTop: 8 }}>
+          <Button label="Save token" onPress={() => { void setToken(tokenInput); setTokenInput(""); }} />
+        </View>
+      </Row>
       <Row label="MCP endpoint" value="Configure in your MCP client with MCP_AUTH_SECRET" />
       <Row label="AI provider" value="Configured on the server; no keys are stored on this device" />
       <Row label="Notifications">

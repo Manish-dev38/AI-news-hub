@@ -9,6 +9,7 @@ export async function discoverEvidence(
   query: EvidenceQuery,
   providers: EvidenceSearchProvider[],
   fetchLimit = 5,
+  onHits?: (hits: EvidenceHit[]) => void,
 ): Promise<EvidenceDocument[]> {
   const found: { hit: EvidenceHit; provider: EvidenceSearchProvider }[] = [];
   for (const provider of providers) {
@@ -19,6 +20,7 @@ export async function discoverEvidence(
     found.push({ hit: { url, title: url, snippet: "", tier: 1, publisher: "official" }, provider: providers[0] });
   }
 
+  onHits?.(found.map((entry) => entry.hit));
   const seen = new Set<string>();
   const unique = found
     .filter(({ hit }) => {

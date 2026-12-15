@@ -13,7 +13,8 @@ const sources: SeedSource[] = [
 
 function fakeDb() {
   const onConflictDoUpdate = vi.fn().mockResolvedValue(undefined);
-  const values = vi.fn().mockReturnValue({ onConflictDoUpdate });
+  const onConflictDoNothing = vi.fn().mockResolvedValue(undefined);
+  const values = vi.fn().mockReturnValue({ onConflictDoUpdate, onConflictDoNothing });
   const insert = vi.fn().mockReturnValue({ values });
   return {
     db: { insert, select: vi.fn(), update: vi.fn(), delete: vi.fn(), transaction: vi.fn() } as never,

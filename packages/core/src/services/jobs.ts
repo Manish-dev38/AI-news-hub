@@ -56,12 +56,81 @@ export async function runCollectJob(
   return result;
 }
 
-export async function runVerifyBatch(batchSize = 20): Promise<{ processed: number }> {
-  logger.info("verify_batch", { batchSize });
-  return { processed: 0 };
+export interface VerifyBatchDeps {
+  listPending: (limit: number) => Promise<{ id: string }[]>;
+  verify: (articleId: string) => Promise<unknown>;
 }
 
-export async function runDigestJob(): Promise<{ generated: boolean }> {
-  logger.info("digest_job");
-  return { generated: false };
+async function defaultVerifyDeps(db: Database): Promise<VerifyBatchDeps> {
+  const { articles, articleVerifications } = await import("@ainewshub/database");
+  const { eq, isNull } = await import("drizzle-orm");
+  return {
+    listPending: (limit) =>
+      db
+        .select({ id: articles.id })
+        .from(articles)
+        .leftJoin(articleVerifications, eq(articles.id, articleVerifications.articleId))
+        .where(isNull(articleVerifications.id))
+        .orderBy(articles.publishedAt)
+        .limit(limit),
+    verify: async (articleId) => {
+      const { runVerificationForArticle } = await import("./verificationRunner");
+      return runVerificationForArticle(articleId);
+    },
+  };
+}
+
+export async function runVerifyBatch(batchSize = 20, deps?: VerifyBatchDeps): Promise<{ processed: number }> {
+  const resolved = deps ?? (await defaultVerifyDeps(getDb()));
+  const pending = await resolved.listPending(batchSize);
+  let processed = 0;
+  for (const article of pending) {
+    try {
+      await resolved.verify(article.id);
+      processed += 1;
+    } catch (error) {
+      logger.error("verify_batch_item_failed", { articleId: article.id, error: String(error) });
+    }
+  }
+  logger.info("verify_batch", { batchSize, processed });
+  return { processed };
+}
+
+export interface DigestJobDeps {
+  listArticles: () => Promise<import("@ainewshub/shared").Article[]>;
+  build: (articles: import("@ainewshub/shared").Article[], llm: import("./llm").LLMProvider | null) => import("@ainewshub/shared").DailyDigest;
+  save: (digest: import("@ainewshub/shared").DailyDigest) => Promise<void>;
+  llm: import("./llm").LLMProvider | null;
+}
+
+async function defaultDigestDeps(): Promise<DigestJobDeps> {
+  const { buildDailyDigest } = await import("@ainewshub/intelligence");
+  const { getLLMProvider } = await import("./llm");
+  const { listNews } = await import("./news");
+  const { dailyDigests } = await import("@ainewshub/database");
+  const db = getDb();
+  return {
+    listArticles: async () => (await listNews({ limit: 100 }, db)).items,
+    build: buildDailyDigest,
+    save: async (digest) => {
+      await db
+        .insert(dailyDigests)
+        .values({
+          date: digest.date,
+          headline: digest.headline,
+          sections: digest.sections as unknown[],
+        })
+        .onConflictDoUpdate({ target: dailyDigests.date, set: { headline: digest.headline, sections: digest.sections as unknown[] } });
+    },
+    llm: getLLMProvider("digest"),
+  };
+}
+
+export async function runDigestJob(deps?: DigestJobDeps): Promise<{ generated: boolean }> {
+  const resolved = deps ?? (await defaultDigestDeps());
+  const articles = await resolved.listArticles();
+  const digest = resolved.build(articles, resolved.llm);
+  await resolved.save(digest);
+  logger.info("digest_job", { date: digest.date, sections: digest.sections.length });
+  return { generated: true };
 }

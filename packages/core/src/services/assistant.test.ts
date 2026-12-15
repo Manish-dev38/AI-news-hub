@@ -30,6 +30,23 @@ describe("assistant", () => {
     expect(result.citations).toEqual([]);
   });
 
+  it("cites only records the answer actually used and includes the question", async () => {
+    const second: Article = { ...article, id: "00000000-0000-4000-8000-000000000009", title: "Second story", originalUrl: "https://example.com/second" };
+    const generateText = vi.fn().mockResolvedValue({
+      text: `See ${article.originalUrl}`,
+      available: true,
+      provider: "mock",
+      model: "mock",
+    });
+    const llm = { available: true, name: "mock", model: "mock", generateText, summarize: vi.fn(), analyzeEvidence: vi.fn() } as never;
+    const result = await chat([{ role: "user", content: "What about Gemini?" }], "user-1", {
+      listArticles: async () => [article, second],
+      llm,
+    });
+    expect(result.citations).toEqual([{ articleId: article.id, url: article.originalUrl }]);
+    expect(JSON.stringify(generateText.mock.calls)).toContain("What about Gemini?");
+  });
+
   it("does not let the LLM invent citations", async () => {
     const llm = {
       available: true,

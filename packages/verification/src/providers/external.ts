@@ -1,5 +1,5 @@
 import type { EvidenceDocument, EvidenceHit } from "@ainewshub/shared";
-import { assertSafeUrl } from "@ainewshub/feeds";
+import { safeFetch } from "@ainewshub/feeds";
 import { documentFromHit, type EvidenceSearchProvider } from "./evidence";
 
 export function createExternalEvidenceProvider(): EvidenceSearchProvider | null {
@@ -18,8 +18,7 @@ export function createExternalEvidenceProvider(): EvidenceSearchProvider | null 
     },
     async fetch(url: string): Promise<EvidenceDocument | null> {
       try {
-        await assertSafeUrl(url);
-        const response = await fetch(url, { redirect: "follow" });
+        const response = await safeFetch(url);
         if (!response.ok) {
           return documentFromHit({ url, title: url, snippet: "", tier: 3 }, null);
         }

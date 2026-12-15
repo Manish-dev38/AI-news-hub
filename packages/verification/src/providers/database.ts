@@ -2,7 +2,7 @@ import { articles } from "@ainewshub/database";
 import { getDb, type Database } from "@ainewshub/database/client";
 import { ilike } from "drizzle-orm";
 import type { EvidenceDocument, EvidenceHit } from "@ainewshub/shared";
-import { assertSafeUrl } from "@ainewshub/feeds";
+import { safeFetch } from "@ainewshub/feeds";
 import { documentFromHit, type EvidenceSearchProvider } from "./evidence";
 
 export function createDatabaseEvidenceProvider(db: Database = getDb()): EvidenceSearchProvider {
@@ -27,8 +27,7 @@ export function createDatabaseEvidenceProvider(db: Database = getDb()): Evidence
     },
     async fetch(url: string): Promise<EvidenceDocument | null> {
       try {
-        await assertSafeUrl(url);
-        const response = await fetch(url, { redirect: "follow", headers: { "user-agent": "AI-News-Hub/1.0" } });
+        const response = await safeFetch(url);
         if (!response.ok) return null;
         const text = await response.text();
         return documentFromHit(

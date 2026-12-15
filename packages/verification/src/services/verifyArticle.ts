@@ -61,18 +61,25 @@ export async function verifyArticle(articleId: string, deps: VerifyArticleDeps):
   const claimVerdicts: ClaimVerdict[] = [];
   const examined = new Set<string>();
   const unavailable = new Set<string>();
+  const allHits = new Set<string>();
+  const publisherStatements = new Set<string>();
   const independentFindings = new Set<string>();
 
   for (const claim of claims) {
     const documents: EvidenceDocument[] = await discoverEvidence(
       { claim: claim.originalText, entities: claim.entities, officialUrls: deps.officialUrls },
       providers,
+      5,
+      (hits) => hits.forEach((hit) => allHits.add(hit.url)),
     );
-    for (const document of documents) {
-      if (document.accessible) examined.add(document.url);
-      else unavailable.add(document.url);
-    }
     const independence = assessIndependence(documents);
+    for (const document of documents) {
+      if (document.accessible) {
+        examined.add(document.url);
+        if (document.tier === 1) publisherStatements.add(document.url);
+        else if (!independence.syndicatedUrls.includes(document.url)) independentFindings.add(document.url);
+      } else unavailable.add(document.url);
+    }
     const assessment = await compareClaimEvidence(claim, documents, evidenceLlm);
     const verdict = classifyVerdict({
       evidenceAvailable: documents.some((doc) => doc.accessible),
@@ -91,7 +98,6 @@ export async function verifyArticle(articleId: string, deps: VerifyArticleDeps):
       freshness: 1,
       contentComplete: false,
     });
-    for (const url of independence.sharedSources) independentFindings.add(url);
     claimVerdicts.push({
       claimId: claim.id,
       verdict,
@@ -125,9 +131,9 @@ export async function verifyArticle(articleId: string, deps: VerifyArticleDeps):
     claimVerdicts,
     evidence: {
       examined: [...examined],
-      metadataOnly: [],
+      metadataOnly: [...allHits].filter((url) => !examined.has(url)),
       unavailable: [...unavailable],
-      publisherStatements: [...independentFindings],
+      publisherStatements: [...publisherStatements],
       independentFindings: [...independentFindings],
     },
     explanation: `Examined ${examined.size} evidence document(s) across ${claimVerdicts.length} claim(s).`,

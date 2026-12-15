@@ -1,11 +1,14 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { articlesRepo } from "@ainewshub/core";
 import { logsRepo } from "@ainewshub/core";
+import { articleGroups } from "@ainewshub/database";
+import { dedupeForInsert, groupForInsert } from "../deduplication/batch";
 import type { Database } from "@ainewshub/database/client";
 import { getDb } from "@ainewshub/database/client";
 import type { SeedSource } from "../sources/seed";
 import { parseFeed } from "../parsers/feed";
-import { assertSafeUrl } from "../security/url";
+import { safeFetch } from "../security/fetch";
+import { assertSafeUrl, validateFeedUrl } from "../security/url";
 import type { NormalizedItem } from "../normalization/index";
 
 export type FetchFeed = (url: string) => Promise<Response>;
@@ -39,10 +42,8 @@ async function fetchWithRetry(fetchFeed: FetchFeed, url: string, retries: number
   let lastError: unknown;
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
-      await assertSafeUrl(url);
-      const response = await fetchFeed(url);
+      const response = await safeFetch(url, fetchFeed);
       if (!response.ok) throw new Error(`Feed returned HTTP ${response.status}`);
-      if (response.url) await assertSafeUrl(response.url);
       return response;
     } catch (error) {
       lastError = error;
@@ -66,7 +67,14 @@ export async function ingestAll(sources: SeedSource[], deps: IngestDeps): Promis
         const xml = await response.text();
         const feed = await parseFeed(xml);
         const sourceId = deps.resolveSourceId ? await deps.resolveSourceId(source) : defaultSourceId(source);
-        const insert = toInserts(feed.items, sourceId);
+        const deduped = dedupeForInsert(feed.items);
+        const groupIds = new Map<string, string>();
+        for (const group of groupForInsert(deduped)) {
+          const groupId = randomUUID();
+          await db.insert(articleGroups).values({ id: groupId, topic: group.topic }).onConflictDoNothing();
+          for (const url of group.urls) groupIds.set(url, groupId);
+        }
+        const insert = toInserts(deduped, sourceId, groupIds);
         await articlesRepo.upsertMany(insert, db);
         await logsRepo.record(
           {
@@ -98,9 +106,19 @@ export async function ingestAll(sources: SeedSource[], deps: IngestDeps): Promis
   };
 }
 
-function toInserts(items: NormalizedItem[], sourceId: string) {
-  return items.map((item) => ({
+function toInserts(items: NormalizedItem[], sourceId: string, groupIds: Map<string, string> = new Map()) {
+  return items
+    .filter((item) => {
+      try {
+        validateFeedUrl(item.originalUrl);
+        return true;
+      } catch {
+        return false;
+      }
+    })
+    .map((item) => ({
     sourceId,
+    groupId: groupIds.get(item.originalUrl) ?? null,
     title: item.title,
     originalUrl: item.originalUrl,
     canonicalUrl: item.canonicalUrl,

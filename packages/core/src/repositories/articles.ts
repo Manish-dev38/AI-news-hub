@@ -34,6 +34,7 @@ export function toArticle(row: typeof articles.$inferSelect): Article {
 
 export interface ArticleInsert {
   sourceId: string;
+  groupId?: string | null;
   title: string;
   originalUrl: string;
   canonicalUrl?: string | null;

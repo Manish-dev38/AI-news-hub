@@ -2,6 +2,7 @@ export interface NormalizedItem {
   title: string;
   originalUrl: string;
   canonicalUrl: string | null;
+  normalizedUrl?: string;
   publishedAt: Date;
   excerpt: string | null;
   author: string | null;

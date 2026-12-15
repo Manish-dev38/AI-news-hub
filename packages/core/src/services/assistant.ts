@@ -18,7 +18,7 @@ export interface ChatDeps {
 
 const URL_PATTERN = /https?:\/\/[^\s)]+/gi;
 
-export async function chat(_messages: ChatMessage[], _userId: string, deps: ChatDeps): Promise<ChatResult> {
+export async function chat(messages: ChatMessage[], _userId: string, deps: ChatDeps): Promise<ChatResult> {
   const articles = await deps.listArticles();
   if (!articles.length) {
     return { answer: "No news data is available to answer from yet.", citations: [] };
@@ -30,7 +30,8 @@ export async function chat(_messages: ChatMessage[], _userId: string, deps: Chat
 
   let answer: string;
   if (deps.llm?.available) {
-    const result = await deps.llm.generateText(`News records:\n${context}\n\nAnswer using only these records.`, {
+    const question = [...messages].reverse().find((message) => message.role === "user")?.content ?? "";
+    const result = await deps.llm.generateText(`Question: ${question}\n\nNews records:\n${context}\n\nAnswer using only these records.`, {
       system: "Cite only URLs present in the supplied records. Never invent a headline or URL.",
     });
     answer = result.text || context;
@@ -39,5 +40,6 @@ export async function chat(_messages: ChatMessage[], _userId: string, deps: Chat
   }
 
   answer = answer.replace(URL_PATTERN, (url) => (allowed.has(url) ? url : "[link removed]"));
-  return { answer, citations };
+  const used = new Set(answer.match(URL_PATTERN) ?? []);
+  return { answer, citations: citations.filter((citation) => used.has(citation.url)) };
 }

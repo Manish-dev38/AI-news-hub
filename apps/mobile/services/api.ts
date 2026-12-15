@@ -1,11 +1,12 @@
+import { authHeaders, getToken } from "./secureToken";
+
 export interface ApiConfig {
   baseUrl: string;
-  token: string | null;
 }
 
 export function getApiConfig(): ApiConfig {
   const baseUrl = process.env.EXPO_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
-  return { baseUrl: baseUrl.replace(/\/$/, ""), token: null };
+  return { baseUrl: baseUrl.replace(/\/$/, "") };
 }
 
 export function buildUrl(path: string, params?: Record<string, string | number | undefined>): string {
@@ -18,7 +19,7 @@ export function buildUrl(path: string, params?: Record<string, string | number |
 
 export async function apiGet<T>(path: string, params?: Record<string, string | number | undefined>): Promise<T> {
   const response = await fetch(buildUrl(path, params), {
-    headers: getApiConfig().token ? { authorization: `Bearer ${getApiConfig().token}` } : {},
+    headers: authHeaders(await getToken()),
   });
   if (!response.ok) throw new Error(`Request failed with ${response.status}`);
   const body = (await response.json()) as { ok: boolean; data: T; error?: { message: string } };
@@ -31,7 +32,7 @@ export async function apiPost<T>(path: string, payload: unknown): Promise<T> {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      ...(getApiConfig().token ? { authorization: `Bearer ${getApiConfig().token}` } : {}),
+      ...authHeaders(await getToken()),
     },
     body: JSON.stringify(payload),
   });

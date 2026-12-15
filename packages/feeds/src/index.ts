@@ -1,4 +1,5 @@
 export * from "./security/url";
+export * from "./security/fetch";
 export * from "./sources/seed";
 export * from "./parsers/feed";
 export * from "./normalization/index";
