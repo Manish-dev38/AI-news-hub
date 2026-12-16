@@ -1,0 +1,1 @@
+const http=require("http"),fs=require("fs");http.createServer((q,r)=>{r.setHeader("content-type","application/json");r.end(fs.readFileSync("D:/AI-NEWS-AGREGETOR/deploy-manifest.json"))}).listen(47891,()=>console.log("ready"))

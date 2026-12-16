@@ -11,7 +11,7 @@
 
 - Import the repository, set the root directory to `apps/backend` or keep the monorepo root and set the build command to `npm run build -w @ainewshub/backend`.
 - Add all server environment variables from `.env.example`.
-- Cron is defined in `apps/backend/vercel.json`: collection every 30 minutes, digest at 02:30 UTC (08:00 Asia/Kolkata), verification hourly. Vercel sends `Authorization: Bearer $CRON_SECRET`; the routes verify it.
+- Cron is defined in `apps/backend/vercel.json`: digest at 02:30 UTC (08:00 Asia/Kolkata), collection at 03:00 UTC, verification at 04:00 UTC. Vercel sends `Authorization: Bearer $CRON_SECRET`; the routes verify it. Vercel Hobby accounts allow only once-per-day cron expressions; the 30-minute collection cadence from the design requires a Pro plan or an external worker.
 - Execution limits: Vercel's serverless functions are not suitable for long-running batches. `runVerifyBatch` and `runCollectJob` are idempotent, DB-locked and resumable; split work into small batches or move them to an external worker.
 
 ## MCP server (independent, always-on)
