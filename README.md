@@ -31,7 +31,7 @@ Additional guides: [deployment](docs/deployment.md), [adding sources](docs/addin
 
 - **Android app** (`apps/mobile`) — Expo Router, five tabs: Home, Explore, Bookmarks, AI Assistant, Settings. Dark editorial design.
 - **REST API** (`apps/backend`) — Next.js App Router routes, Zod validation, cursor pagination, bearer auth.
-- **MCP server** (`apps/mcp`, `packages/mcp`) — official TypeScript SDK, Streamable HTTP, authenticated, 29 tools.
+- **MCP server** (`apps/mcp`, `packages/mcp`) — official TypeScript SDK, Streamable HTTP, authenticated, 32 tools.
 - **Shared services** (`packages/core`, `packages/feeds`, `packages/verification`, `packages/intelligence`, `packages/database`, `packages/shared`) — REST and MCP call the same code.
 - **Database** — Neon PostgreSQL via Drizzle ORM, 22 tables, migrations committed.
 
