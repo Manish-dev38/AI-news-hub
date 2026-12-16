@@ -12,7 +12,7 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
       timestamp: new Date().toISOString(),
     });
   }
-  if (path !== "/mcp") return new Response("Not found", { status: 404 });
+  if (path !== "/mcp" && path !== "/api/mcp") return new Response("Not found", { status: 404 });
 
   try {
     verifyBearer(request);
